@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 const root = dirname(fileURLToPath(import.meta.url));
 
 // Temporary public tunnel to the local ChentoAI server (update when the tunnel changes).
-const backend = (process.env.BACKEND_ORIGIN || 'https://83dced46ed4de7.app.lhr.life').replace(/\/+$/, '');
+const backend = (process.env.BACKEND_ORIGIN || 'https://239fc1c3707970.app.lhr.life').replace(/\/+$/, '');
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
