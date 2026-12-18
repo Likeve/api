@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChentoAI · 运营管理</title><style>
+:root{color-scheme:light;--ink:#142938;--muted:#6d828d;--mint:#22cc9d;--line:#e6edef}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#f3f6f7;color:var(--ink);font:14px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit}button,a,input,select,textarea{outline-offset:4px}button:focus-visible,a:focus-visible{outline:2px solid #159f7b}
+button{border:0;border-radius:9px;padding:10px 17px;background:var(--mint);color:#0d3028;cursor:pointer;font-weight:600}button:hover{filter:brightness(.96)}button:disabled{opacity:.5;cursor:default}
+a{color:inherit}h1,h2,p{margin-top:0}h1{font-size:25px;line-height:1.3;letter-spacing:-.6px;margin-bottom:5px}h2{font-size:17px;line-height:1.4;margin-bottom:22px}p,label{color:#536b78}p:last-child{margin-bottom:0}
+.sidebar{position:fixed;inset:0 auto 0 0;width:236px;z-index:20;background:#101f28;color:#a1b2bc;padding:31px 18px 20px;display:flex;flex-direction:column;overflow-y:auto}
+.brand{display:flex;gap:11px;align-items:center;color:#fff;padding:0 12px;font-size:22px;font-weight:700;letter-spacing:-.6px}
+.brand-icon{display:grid;place-items:center;background:var(--mint);color:#122e28;width:35px;height:35px;border-radius:10px;font-size:25px;font-weight:500}
+.brand-note{font-size:11px;letter-spacing:2px;color:#718b99;margin:11px 0 33px 59px}
+.nav-label{font-size:11px;letter-spacing:1px;padding:0 15px;margin:21px 0 9px;color:#6e8795}
+nav{display:flex;flex-direction:column;gap:5px}nav a{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:10px;text-decoration:none;font-weight:500;transition:background .15s,color .15s}
+nav a:hover{background:#1a2e39;color:#fff}nav a[aria-current=page]{background:#183e3a;color:#63e6bd}
+nav svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.nav-count{margin-left:auto;background:#29434d;color:#d4e5eb;padding:0 7px;border-radius:6px;font-size:11px;min-width:22px;text-align:center}
+.sidebar-button{display:flex;align-items:center;gap:12px;width:100%;margin-top:18px;padding:12px 14px;border-radius:10px;background:transparent;color:#a1b2bc;font-weight:500;text-align:left;transition:background .15s,color .15s}.sidebar-button:hover{background:#1a2e39;color:#fff;filter:none}.sidebar-button svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.sidebar-footer{margin-top:auto;border-top:1px solid #263943;padding:20px 12px 0;font-size:12px}.status-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--mint);margin-right:8px}.sidebar-footer small{display:block;color:#6e8795;margin-top:5px}
+.workspace{transition:margin .15s}.authenticated .workspace{margin-left:236px}
+.topbar{min-height:106px;padding:26px 38px 21px;display:flex;align-items:center;justify-content:space-between;gap:20px;background:#fff;border-bottom:1px solid var(--line)}
+.heading-note{font-size:13px;color:var(--muted);margin:0}.top-actions{display:flex;align-items:center;gap:10px;flex:none}.top-actions button{background:#f1f6f6;color:#3f5966}.top-actions #exit{background:transparent;color:#7b8e98}
+main{padding:28px 38px 40px;max-width:1640px;margin:0 auto;min-width:0}
+section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:26px;margin:0 0 22px;min-width:0;overflow:auto}
+#auth{max-width:435px;margin:8vh auto}#auth h2{font-size:23px}#auth button{width:100%}
+input,select,textarea{border:1px solid #e3ebed;border-radius:8px;padding:11px 12px;width:100%;margin:6px 0 18px;background:#f8fafb;color:var(--ink)}input:focus,select:focus,textarea:focus{border-color:#3bbb97;outline:2px solid #daf3eb}label{font-size:13px;display:block}textarea{resize:vertical;font-family:ui-monospace,monospace;font-size:13px}select{appearance:auto}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}.code-grid{display:grid;grid-template-columns:minmax(320px,.85fr) minmax(0,1.3fr);gap:22px;align-items:start}.code-grid>div{min-width:0}.code-grid section{margin-bottom:22px}
+.model-access{margin:0 0 18px;padding:0;border:0;min-width:0}
+.model-access legend{font-weight:600;padding:0;margin-bottom:6px}
+.access-head{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:0 0 10px}
+.access-head span{font-size:12px;color:#536b78}
+.access-head button{padding:6px 10px;font-size:12px;background:#e6f7f0;color:#11684f}
+#codeModelSearch{margin:0 0 9px;padding:8px 11px;font-size:13px}
+#codeModels{display:grid;gap:7px;max-height:272px;overflow:auto}
+#codeModels label{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:9px;cursor:pointer;overflow-wrap:anywhere}
+#codeModels label:has(:checked){background:#effaf6;border-color:#68d2b3;color:#12654b}
+#codeModels input{margin:0;flex:none;width:16px;height:16px;accent-color:#138763}
+#codeModels small{display:block;color:#59717c}
+#codeHelp{font-size:12px;margin-top:9px}
+.scope-details{width:160px;white-space:normal;overflow-wrap:anywhere}
+.scope-details summary{color:#167555;cursor:pointer}
+.scope-details p{margin:6px 0;font-size:12px}
+#page-models,#page-billing{max-width:1200px}#page-billing section{max-width:760px}
+.link-grid,.upstream-model-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,314px),1fr));gap:16px}
+.link-card,.upstream-model-card{background:white;border:1px solid #dfe8eb;border-radius:14px;padding:21px;min-width:0;display:flex;flex-direction:column;box-shadow:0 3px 8px #183e3a04}
+.link-card.live{border-color:#7fdac2;box-shadow:inset 0 3px #22cc9d}
+.link-card-head,.section-head,.link-actions,.card-data{display:flex;align-items:center;gap:12px}
+.link-card-head,.section-head,.card-data{justify-content:space-between}
+.section-head,.link-actions{flex-wrap:wrap}.section-head{margin-bottom:20px}.section-head h2{margin-bottom:4px}
+.link-card h3{font-size:17px;margin:0;overflow-wrap:anywhere}
+.link-status{flex:none;font-size:12px;border-radius:20px;padding:4px 11px;background:#eef2f3;color:#52666e}
+.link-status.on{background:#e5f7ee;color:#12654b}.link-status.on:before{content:'●';color:#10b886;margin-right:6px}
+.link-meta{font-size:13px;overflow-wrap:anywhere;margin:10px 0 18px}
+.card-data{padding:14px 0;border-top:1px solid var(--line);margin-top:auto;color:#536b78;font-size:13px}
+.link-actions button{font-size:13px;padding:9px 14px}
+.secondary,.text-button{background:#eff4f5;color:#294653}.stop{background:#fff0ed;color:#983b2d}.text-button{margin-bottom:18px}
+.upstream-model-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,248px),1fr));gap:12px}
+.upstream-model-card{padding:16px}.upstream-model-card strong{overflow-wrap:anywhere;font-size:14px}
+.upstream-model-card small{color:#536b78;margin:6px 0 14px}
+.upstream-model-card button{align-self:flex-start;margin-top:auto;padding:7px 11px;font-size:12px}
+#modelSearch{max-width:290px;margin:0}
+.code-status{display:inline-block;font-size:12px;border-radius:20px;padding:2px 9px;background:#eef2f3;color:#52666e}
+.code-status.on{background:#e5f7ee;color:#12654b}
+.code-status.expired{background:#fff4e5;color:#9a5b12}
+.code-status.empty{background:#f0f2f4;color:#7a8a93}.copy-code{font:12px ui-monospace,monospace;padding:4px 8px;border:1px solid var(--line);border-radius:7px;background:#f7fafb;color:var(--ink);cursor:pointer;white-space:nowrap}.copy-code:hover{background:#e5f7ee;border-color:#9ed9c4}.code-unavailable{font:12px ui-monospace,monospace;color:#7a8a93}#linkSettings{max-width:780px}
+#warehouseDialog{border:none;border-radius:16px;width:min(1180px,96vw);max-height:90vh;padding:0;color:var(--ink);box-shadow:0 24px 70px #122e2833;overflow:auto}
+#warehouseDialog::backdrop{background:#101f2866}
+#warehouseDialog .section-head{position:sticky;top:0;z-index:1;background:white;padding:18px 24px;margin:0;border-bottom:1px solid var(--line)}
+#warehouseDialog .section-head h2{margin-bottom:4px}
+.warehouse-tools{display:flex;gap:10px;align-items:center;flex:none}
+.warehouse-tools input{margin:0;width:260px}
+#warehouseBody{padding:18px 24px 22px}
+#priceDialog{border:none;border-radius:16px;width:min(670px,94vw);max-height:90vh;padding:0;color:var(--ink);box-shadow:0 24px 70px #122e2833}
+#priceDialog::backdrop{background:#101f2866}#priceDialog .section-head,#priceDialog footer{position:sticky;background:white;z-index:1;padding:16px 24px;margin:0}
+#priceDialog .section-head{top:0;border-bottom:1px solid var(--line)}#priceDialog footer{bottom:0;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+#confirmDialog{border:none;border-radius:16px;width:min(400px,90vw);margin:auto;padding:26px;color:var(--ink);box-shadow:0 24px 70px #122e2833}
+#confirmDialog::backdrop{background:#101f2866}
+#confirmDialog h2{font-size:17px;margin:0 0 10px}#confirmDialog p{margin:0 0 22px;font-size:14px;line-height:1.7;overflow-wrap:anywhere}
+#confirmDialog footer{display:flex;justify-content:flex-end;gap:10px;padding:0}#confirmDialog footer button{min-width:84px}
+#adminPwDialog{border:none;border-radius:16px;width:min(400px,90vw);margin:auto;padding:26px;color:var(--ink);box-shadow:0 24px 70px #122e2833}
+#adminPwDialog::backdrop{background:#101f2866}
+#adminPwDialog h2{font-size:17px;margin:0 0 18px}
+#adminPwDialog label{margin-top:0}#adminPwDialog input{margin:6px 0 14px}
+#adminPwDialog footer{display:flex;justify-content:flex-end;gap:10px;padding:0;margin-top:4px}#adminPwDialog footer button{min-width:84px}
+#adminPwError{color:#983b2d;font-size:13px;margin:0 0 12px}#adminPwError:empty{display:none}
+#priceDialog button{flex:none}#priceFields{padding:18px 24px}#estimate{margin:0;font-size:12px}#priceError{color:#983b2d;font-size:13px}#priceError:not(:empty){width:100%}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:20px}.metrics div{background:#f5f9f8;border:1px solid #e8f0ed;padding:20px;border-radius:11px}.metrics div:last-child{background:#eaf8f1;border-color:#d7eee2}.metrics strong{display:block;font-size:26px;letter-spacing:-.5px;margin-top:9px;line-height:1.4;overflow-wrap:anywhere}.metrics span{font-size:12px;color:#6b837d}
+.hint{background:#fff7df;border-radius:8px;padding:12px}.check{display:flex;gap:8px;align-items:center;margin:3px 0 14px}.check input{width:auto;margin:0;accent-color:#199b77}.subtle{font-size:12px;color:#7c8d97}
+table{width:100%;white-space:nowrap;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:13px}td,th{text-align:left;border-bottom:1px solid var(--line);padding:13px 12px}th{color:#788e99;font-size:12px;font-weight:500;background:#f8fafb}td:first-child,th:first-child{padding-left:14px}tr:last-child td{border-bottom:0}td button{padding:5px 11px;background:#ecf5f1;color:#267b60;font-size:12px}.row-actions{display:flex;gap:6px}.row-actions .danger{background:#fff0ed;color:#983b2d}
+.empty{padding:30px 14px;color:#83959f;text-align:center}#msg{position:sticky;top:14px;background:#163f39;color:#e3fff5;padding:12px 17px;border-radius:9px;z-index:5;margin-bottom:20px;box-shadow:0 5px 18px #163f3912}#msg:empty{display:none}
+@media(min-width:1600px){main{padding-top:34px}.topbar{padding-top:30px;padding-bottom:25px}}
+@media(max-width:1100px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.code-grid{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:781px) and (max-height:700px){.sidebar{padding-top:18px}.brand-note{margin-bottom:8px}.nav-label{margin-top:12px}nav a{padding-block:8px}}
+@media(max-width:780px){.sidebar{position:sticky;top:0;width:auto;padding:14px 16px;gap:0}.brand{padding:0;font-size:18px}.brand-icon{width:29px;height:29px;font-size:21px}.brand-note,.nav-label,.sidebar-footer{display:none}nav{flex-direction:row;overflow-x:auto;margin-top:12px;gap:4px;padding-bottom:2px}nav a{flex:none;padding:9px 11px;font-size:12px;gap:7px}nav svg{width:15px;height:15px}.sidebar-button{align-self:flex-start;width:auto;margin-top:6px;padding:8px 10px;font-size:12px;gap:7px}.sidebar-button svg{width:15px;height:15px}.authenticated .workspace{margin-left:0}.topbar{min-height:100px;padding:21px 20px;gap:12px}h1{font-size:22px}.heading-note{font-size:12px}.top-actions{gap:4px}.top-actions button{padding:8px 10px;font-size:12px}main{padding:20px 16px}section{padding:20px}.cols{grid-template-columns:minmax(0,1fr)}#msg{top:118px}.section-head{align-items:flex-start;flex-direction:column}.metrics{gap:10px}.metrics div{padding:14px}.metrics strong{font-size:22px}#auth{margin:5vh auto}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<aside id="sidebar" class="sidebar" hidden aria-label="管理导航">
+<div class="brand"><span class="brand-icon" aria-hidden="true">⇄</span>ChentoAI</div><div class="brand-note">运营管理</div>
+<div class="nav-label">经营管理</div><nav aria-label="后台功能"><a href="#overview" data-page="overview"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>经营概览</span></a><a href="#codes" data-page="codes"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M3 11h18M12 7v14"/><path d="M12 7H8a3 3 0 1 1 3-3l1 3Zm0 0h4a3 3 0 1 0-3-3l-1 3Z"/></svg><span>积分管理</span></a><a href="#users" data-page="users"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M16 4a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 4v3"/></svg><span>用户与套餐</span></a><a href="#ledger" data-page="ledger"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18l-3-2-4 2-4-2-3 2V3Z"/><path d="M9 7h6M9 11h6M9 15h3"/></svg><span>使用流水</span></a><a href="#pending" data-page="pending"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6l4 2"/></svg><span>待核对请求</span><span class="nav-count" id="pendingCount" hidden></span></a><div class="nav-label">服务配置</div><a href="#models" data-page="models"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h12M13 3l4 4-4 4M20 17H8M11 13l-4 4 4 4"/></svg><span>模型与线路</span></a><a href="#billing" data-page="billing"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg><span>计费设置</span></a></nav>
+<button type="button" id="openAdminPw" class="sidebar-button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg><span>修改管理密码</span></button>
+<div class="sidebar-footer"><span class="status-dot"></span>本机服务<small>ChentoAI 0.4.0</small></div></aside>
+<div class="workspace"><header class="topbar"><div><h1 id="pageTitle">ChentoAI 运营管理</h1><p class="heading-note" id="pageDescription">登录后管理模型、积分与用户。</p></div><div class="top-actions"><button id="refresh" hidden>刷新数据</button><button id="exit" hidden>退出登录</button></div></header>
+<main><div id="msg" role="status" aria-live="polite"></div><section id="auth"><h2 id="title">连接服务中…</h2><form id="login">
+<label>管理员密码<input id="pw" autocomplete="current-password" type="password" maxlength="128" required placeholder="请输入管理员密码"></label>
+<button id="signin" disabled>继续</button></form></section><div id="dash" hidden>
+<div id="page-overview" class="admin-page" hidden><section><h2>经营概览</h2><div class="metrics" id="metrics"></div><p id="overview"></p>
+<p class="subtle">按已兑换套餐的实际结算价分摊收入，再减去请求时保存的模型成本。这里显示模型毛利，尚未扣除服务器、税费、售后等费用。历史账单和待核对账单单独标记，不推测利润。</p></section><section><h2>模型消耗与毛利</h2><table id="models"></table></section></div>
+<div id="page-codes" class="admin-page" hidden><div class="code-grid"><section><div class="section-head"><div><h2>批量生成套餐积分</h2></div><button type="button" class="secondary" id="openWarehouse">积分兑换码仓库</button></div><form id="codes">
+<label>套餐<select id="plan"></select></label>
+<label id="customPointsRow" hidden>自定义人民币金额（元）<input id="customYuan" type="number" min="0.01" max="10000" step=".01" placeholder="例如 80（按 1 元 = 100 积分换算）" disabled></label>
+<fieldset class="model-access">
+<legend>可用模型</legend>
+<label>运行中的链路<select id="codeLink"></select></label>
+<div class="access-head"><span id="codeSelection" aria-live="polite"></span><button type="button" id="selectAllModels" disabled>全选</button></div>
+<input id="codeModelSearch" type="search" placeholder="搜索模型名称或请求 ID" aria-label="搜索可用模型" hidden>
+<div id="codeModels"></div>
+<p id="codeEmpty" class="empty" hidden>没有匹配的模型</p>
+<p id="codeHelp"></p>
+</fieldset>
+<div class="cols"><label>每张实际结算价（元）<input id="cents" type="number" min="0" max="10000" step=".01" required></label>
+<label>数量<input type="number" min="1" max="50" id="count" value="1" required></label></div>
+<label>销售渠道<input id="channel" maxlength="40" value="自营" required></label>
+<p id="packageInfo"></p><button id="issueCodes" disabled>生成积分兑换码</button></form>
+<p>积分兑换码仅显示一次，请立即保存。生成操作不代表已收款；结算价仅在兑换后纳入经营估算。未兑换的码不开始计算有效期。</p>
+<textarea id="issued" rows="7" readonly placeholder="新生成的积分兑换码"></textarea><button id="copy">复制全部</button></section><div><section><h2>积分兑换码批次与渠道</h2><table id="batches"></table></section><section><h2>最近 100 张积分兑换码</h2><table id="records"></table></section></div></div></div>
+<dialog id="warehouseDialog" aria-labelledby="warehouseTitle">
+<div class="section-head"><div><h2 id="warehouseTitle">积分兑换码仓库</h2><p id="warehouseSummary"></p></div><div class="warehouse-tools"><input id="warehouseSearch" type="search" placeholder="搜索尾号、账号、批次或渠道" aria-label="搜索积分兑换码"><button type="button" class="secondary" id="closeWarehouse">关闭</button></div></div>
+<div id="warehouseBody"><p class="subtle">点击积分兑换码可复制完整兑换码。历史批次仅保存哈希和尾号，无法复制。未兑换的码不显示账号。</p><table id="warehouse"></table></div>
+</dialog>
+<div id="page-users" class="admin-page" hidden><section><h2>用户与套餐</h2><table id="users"></table></section></div>
+<div id="page-ledger" class="admin-page" hidden><section><h2>最近 100 笔流水</h2><table id="ledger"></table></section></div>
+<div id="page-pending" class="admin-page" hidden><section><h2>待核对请求</h2><p>核对上游账单后补录实际积分与美元成本。处理后差额退回原套餐，已过期套餐不恢复有效期。</p><table id="pending"></table></section></div>
+<div id="page-models" class="admin-page" hidden><div id="linksHome"><div class="section-head"><div><h2>模型与上游线路</h2><p>启动一条链路后，所有用户的新请求都将切换到该链路。</p></div><button id="addLink">＋ 添加链路</button></div><div class="link-grid" id="linkCards"></div></div>
+<div id="linkDetail" hidden>
+<section><button type="button" class="text-button" id="backLinks">← 返回链路列表</button><h2 id="linkTitle">链路设置</h2><form id="linkSettings">
+<label>链路名称<input id="linkName" maxlength="64" required placeholder="例如 主力模型线路"></label>
+<label>Base URL · 填到 /responses 之前<input id="linkBase" required type="url" placeholder="https://example.com/v1"></label>
+<label>上游 Token<input type="password" id="linkSecret" autocomplete="new-password" placeholder="仅本机保存，不会显示给用户"></label>
+<div class="link-actions"><button id="saveLink">保存并同步模型</button><button type="button" class="secondary" id="syncModels">重新同步</button><button type="button" class="secondary" id="linkToggle">启动链路</button></div>
+<p class="subtle" id="linkHint"></p></form></section>
+<section id="directory" hidden><div class="section-head"><div><h2>上游模型目录</h2><p id="modelCount"></p></div><input id="modelSearch" type="search" placeholder="搜索模型 ID 或显示名" aria-label="搜索模型"></div>
+<div id="upstreamModelCards" class="upstream-model-grid"></div></section>
+<dialog id="priceDialog" aria-labelledby="priceTitle">
+<form id="settings"><div class="section-head"><h2 id="priceTitle">模型成本设置</h2><button class="secondary" type="button" id="closePrice">取消</button></div>
+<div id="priceFields"><p id="legacy" class="hint" hidden>该模型来自旧版配置，成本未知。请核对真实成本再保存计费设置。</p>
+<label>上游模型 ID<input id="model" readonly></label>
+<div class="cols"><label>Codex 请求 ID<input id="requestId" maxlength="64" placeholder="例如 relay-standard"></label>
+<label>选择器显示名<input id="displayName" maxlength="48" placeholder="例如 标准编程"></label></div>
+<div class="cols"><label>模型档位<select id="level"><option>轻量</option><option selected>标准</option><option>专业</option><option>旗舰</option></select></label>
+<label>独立扣费系数<input id="factor" type="number" min=".000001" max="100" step=".000001" value="1" required></label></div>
+<p>上游成本 · 美元 / 百万 Token，最多 6 位小数。必须按供应商真实计费规则填写，0 表示该类别免费。</p>
+<div class="cols">
+<label>普通输入<input type="number" step=".000001" min="0" max="10000" id="input" required></label>
+<label>输出（含上游计入的推理）<input type="number" step=".000001" min="0" max="10000" id="output" required></label>
+<label>缓存读取<input type="number" step=".000001" min="0" max="10000" id="read" required></label>
+<label>缓存写入 · 短<input type="number" step=".000001" min="0" max="10000" id="short" required></label>
+<label>缓存写入 · 长<input type="number" step=".000001" min="0" max="10000" id="long" required></label></div>
+<label>上游 usage 统计口径<select id="mode">
+<option value="included">input_tokens 含缓存，需扣除缓存后算普通输入</option>
+<option value="separate">input_tokens 仅普通输入，缓存单独返回</option>
+</select></label>
+<p class="subtle">未知长短写入用量会进入待核对。没有上游 usage 的额外工具费不包含在自动计费内，请先核实供应商账单。</p>
+<div class="cols"><label class="check"><input id="enabled" type="checkbox" checked>启用模型</label>
+<label class="check"><input id="recommended" type="checkbox">设为默认模型</label>
+<label class="check"><input id="premium" type="checkbox">体验版不可用</label></div>
+<p class="subtle">价格变更仅影响新请求。增减模型后，请在客户端刷新并重新启动 Codex。</p></div>
+<footer><span id="priceError" role="alert"></span><p id="estimate"></p><button id="saveModel">保存模型设置</button></footer>
+</form></dialog></div></div>
+<div id="page-billing" class="admin-page" hidden><section><h2>全局计费</h2><form id="rates">
+<div class="cols"><label>美元汇率（成本统计）<input id="fx" type="number" min=".000001" max="100" step="any" value="7.2" required></label>
+<label>每美元成本扣除积分<input id="points" type="number" min="1" max="100000" step="1" value="1500" required></label></div>
+<label>每用户每日积分上限 · 0 为不限<input id="daily" type="number" min="0" max="1000000" step="1" value="0" required></label>
+<p class="subtle">每日按北京时间零点重置。预扣计入上限，结算后退还差额。每 100 积分对应 1 元标价额度，赠送积分与渠道折扣会降低毛利率。</p>
+<button>保存计费设置</button></form></section></div>
+</div></main></div>
+<dialog id="adminPwDialog" aria-labelledby="adminPwTitle">
+<form id="adminPwForm">
+<h2 id="adminPwTitle">修改管理密码</h2>
+<label>当前密码<input id="adminCurrent" type="password" autocomplete="current-password" maxlength="128" required></label>
+<label>新密码<input id="adminNew" type="password" autocomplete="new-password" maxlength="15" required placeholder="1–15 个字符"></label>
+<label>确认新密码<input id="adminConfirm" type="password" autocomplete="new-password" maxlength="15" required></label>
+<p id="adminPwError" role="alert"></p>
+<footer><button type="button" class="secondary" id="closeAdminPw">取消</button><button type="submit" id="saveAdminPw">保存新密码</button></footer>
+</form>
+</dialog>
+<dialog id="confirmDialog" aria-labelledby="confirmTitle">
+<h2 id="confirmTitle">确认操作</h2><p id="confirmText"></p>
+<footer><button type="button" class="secondary" id="confirmCancel">取消</button><button type="button" id="confirmOk">确定</button></footer>
+</dialog>
+<script src="/admin.js"></script></body></html>

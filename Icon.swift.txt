@@ -1,0 +1,30 @@
+import AppKit
+// Render the supplied brand artwork into the standard macOS icon sizes.
+let dir=URL(fileURLWithPath:CommandLine.arguments[1])
+guard let artwork=NSImage(contentsOfFile:CommandLine.arguments[2]) else {fatalError("Missing brand artwork")}
+try FileManager.default.createDirectory(at:dir,withIntermediateDirectories:true)
+for size in [16,32,128,256,512] {
+    for scale in [1,2] {
+        let n=size*scale
+        let bitmap=NSBitmapImageRep(bitmapDataPlanes:nil,pixelsWide:n,pixelsHigh:n,bitsPerSample:8,samplesPerPixel:4,hasAlpha:true,isPlanar:false,colorSpaceName:.deviceRGB,bytesPerRow:0,bitsPerPixel:0)!
+        let context=NSGraphicsContext(bitmapImageRep:bitmap)!
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current=context
+        context.imageInterpolation = .high
+        context.cgContext.scaleBy(x:CGFloat(n)/1024,y:CGFloat(n)/1024)
+        let bounds=NSRect(x:76,y:76,width:872,height:872)
+        let tile=NSBezierPath(roundedRect:bounds,xRadius:195,yRadius:195)
+        NSGraphicsContext.saveGraphicsState()
+        let shadow=NSShadow()
+        shadow.shadowOffset=NSSize(width:0,height:-10)
+        shadow.shadowBlurRadius=18
+        shadow.shadowColor=NSColor.black.withAlphaComponent(0.25)
+        shadow.set();NSColor.black.setFill();tile.fill()
+        NSGraphicsContext.restoreGraphicsState()
+        tile.addClip()
+        artwork.draw(in:bounds,from:.zero,operation:.sourceOver,fraction:1)
+        NSGraphicsContext.restoreGraphicsState()
+        let name="icon_\(size)x\(size)"+(scale==1 ? "":"@2x")+".png"
+        try bitmap.representation(using:.png,properties:[:])!.write(to:dir.appendingPathComponent(name))
+    }
+}

@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChentoAI — 让 Codex 用上任意大模型。</title>
+<meta name="description" content="ChentoAI 是原生 macOS 客户端，让 Codex 接入 GPT、Claude、DeepSeek、Kimi、Gemini 等任意大模型，按积分灵活使用。">
+<noscript><style>.reveal { opacity: 1 !important; transform: none !important; }</style></noscript>
+<style>
+  :root {
+    --blue: #4242F5;
+    --blue-hover: #3535E8;
+    --blue-pressed: #3232D2;
+    --ink: #111113;
+    --ink-2: #5F5F66;
+    --ink-3: #9A9AA2;
+    --line: rgba(17, 17, 19, 0.08);
+    --surface: #FFFFFF;
+    --surface-2: #F5F5F5;
+    --bg: #F6F6F7;
+    --radius-lg: 28px;
+    --radius-md: 20px;
+    --radius-sm: 14px;
+    --max: 1160px;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+  }
+  img { display: block; }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; }
+
+  .wrap {
+    width: 100%;
+    max-width: var(--max);
+    margin: 0 auto;
+    padding: 0 28px;
+  }
+
+  /* ---------- Header ---------- */
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(246, 246, 247, 0.78);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
+    border-bottom: 1px solid transparent;
+    transition: border-color .25s ease, background .25s ease;
+  }
+  .site-header.scrolled {
+    border-bottom-color: var(--line);
+    background: rgba(255, 255, 255, 0.82);
+  }
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 72px;
+    gap: 24px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+  .brand-mark {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    overflow: hidden;
+    flex: none;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .18);
+  }
+  .brand-mark img { width: 100%; height: 100%; }
+  .brand-text { display: flex; flex-direction: column; line-height: 1; }
+  .brand-name {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .brand-tag {
+    margin-top: 5px;
+    font-size: 8px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: var(--ink-3);
+  }
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink-2);
+  }
+  .nav-links a { transition: color .2s ease; }
+  .nav-links a:hover { color: var(--ink); }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    border: 0;
+    border-radius: 13px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    cursor: pointer;
+    transition: background .2s ease, transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+    white-space: nowrap;
+  }
+  .btn svg { flex: none; }
+  .btn-primary {
+    background: var(--blue);
+    color: #fff;
+    box-shadow: 0 8px 22px rgba(66, 66, 245, 0.26);
+  }
+  .btn-primary:hover {
+    background: var(--blue-hover);
+    transform: translateY(-1px);
+    box-shadow: 0 12px 28px rgba(66, 66, 245, 0.32);
+  }
+  .btn-primary:active {
+    background: var(--blue-pressed);
+    transform: translateY(0);
+  }
+  .btn-ghost {
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--line);
+  }
+  .btn-ghost:hover {
+    border-color: rgba(17, 17, 19, 0.18);
+    transform: translateY(-1px);
+  }
+  .btn-disabled {
+    background: var(--surface);
+    color: var(--ink-3);
+    border: 1px solid var(--line);
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+  .soon-badge {
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--ink-2);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+  .btn-sm { padding: 10px 16px; font-size: 14px; border-radius: 11px; }
+  .btn-lg { padding: 16px 26px; font-size: 16px; border-radius: 15px; }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    position: relative;
+    padding: 76px 0 88px;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: "";
+    position: absolute;
+    top: -260px;
+    right: -160px;
+    width: 760px;
+    height: 760px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(66, 66, 245, 0.07) 0%, rgba(66, 66, 245, 0) 64%);
+    pointer-events: none;
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1.04fr 0.96fr;
+    align-items: center;
+    gap: 40px;
+  }
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 13px 7px 10px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink-2);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .03);
+  }
+  .eyebrow .pulse-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--blue);
+    box-shadow: 0 0 0 4px rgba(66, 66, 245, .14);
+  }
+  .hero h1 {
+    margin: 26px 0 0;
+    font-size: clamp(44px, 5vw, 70px);
+    line-height: 1.08;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+  }
+  .hero h1 .accent { color: var(--blue); }
+  .hero-sub {
+    margin: 24px 0 0;
+    max-width: 460px;
+    font-size: clamp(16px, 1.5vw, 19px);
+    line-height: 1.75;
+    color: var(--ink-2);
+    letter-spacing: -0.01em;
+  }
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    margin-top: 36px;
+  }
+  .hero-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 18px;
+    margin-top: 22px;
+    font-size: 12.5px;
+    color: var(--ink-3);
+    font-weight: 500;
+  }
+  .hero-meta span { display: inline-flex; align-items: center; gap: 6px; }
+  .hero-meta .sep { width: 3px; height: 3px; border-radius: 50%; background: #C6C6CC; padding: 0; }
+
+  /* ---------- Orb ---------- */
+  .orb-stage {
+    --px: 0;
+    --py: 0;
+    position: relative;
+    width: 100%;
+    max-width: 460px;
+    aspect-ratio: 1;
+    margin-left: auto;
+    display: grid;
+    place-items: center;
+    perspective: 1000px;
+    touch-action: pan-y;
+  }
+  .orb-stage::before {
+    content: "";
+    position: absolute;
+    width: 94%;
+    height: 94%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.55) 46%, rgba(255, 255, 255, 0) 72%);
+    box-shadow: 0 40px 80px rgba(0, 0, 0, .04);
+    pointer-events: none;
+  }
+  .orb-stage::after {
+    content: "";
+    position: absolute;
+    width: 68%;
+    height: 68%;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.045);
+    filter: blur(46px);
+    transform: translateY(34px);
+    pointer-events: none;
+  }
+  .orb {
+    position: relative;
+    z-index: 1;
+    width: 74%;
+    aspect-ratio: 1;
+    transform-style: preserve-3d;
+    transition: transform .18s ease-out;
+    animation: orb-float 6s ease-in-out infinite;
+    will-change: transform;
+  }
+  .orb-dash {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .orb-dash-outer {
+    inset: 2.5%;
+    border: 1px dashed rgba(0, 0, 0, 0.24);
+    animation: spin-cw 16s linear infinite;
+  }
+  .orb-dash-inner {
+    inset: 12%;
+    border: 1px dashed rgba(0, 0, 0, 0.2);
+    animation: spin-ccw 12s linear infinite;
+  }
+  .orb-core {
+    position: absolute;
+    inset: 17.5%;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #FFFFFF 0%, #F4F4F5 42%, #D8D8DB 100%);
+    border: 2px solid rgba(255, 255, 255, 0.72);
+    box-shadow:
+      0 22px 44px rgba(0, 0, 0, 0.15),
+      inset 0 2px 4px rgba(255, 255, 255, 0.95),
+      inset 0 -10px 22px rgba(0, 0, 0, 0.05);
+    transform: translate3d(calc(var(--px) * 5px), calc(var(--py) * 5px), 30px);
+    transition: transform .18s ease-out;
+  }
+  .orb-progress {
+    position: absolute;
+    inset: -12px;
+    border-radius: 50%;
+    background: conic-gradient(from 0deg,
+      hsla(221, 99%, 61%, 1) 0deg,
+      hsla(275, 87%, 56%, 1) 120deg,
+      hsla(27, 100%, 62%, 1) 240deg,
+      hsla(0, 100%, 62%, 1) 320deg,
+      hsla(221, 99%, 61%, 1) 360deg);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 8px), #000 calc(100% - 7px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 8px), #000 calc(100% - 7px));
+    animation: spin-cw 6s linear infinite;
+  }
+  .orb-carousel {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    overflow: hidden;
+    -webkit-mask: radial-gradient(circle, #000 62%, transparent 98%);
+    mask: radial-gradient(circle, #000 62%, transparent 98%);
+  }
+  .orb-model {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 18px;
+    text-align: center;
+    transition: transform .3s ease, opacity .3s ease;
+  }
+  .orb-model img {
+    width: 56px;
+    height: 56px;
+    object-fit: contain;
+  }
+  .orb-model span {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .orb-model.is-leaving {
+    transform: translate(52px, -52px);
+    opacity: 0;
+  }
+  .orb-model.is-entering {
+    transition: none;
+    transform: translate(-52px, 52px);
+    opacity: 0;
+  }
+  .orb-sparkle {
+    position: absolute;
+    top: 1.5%;
+    right: 7%;
+    width: 28px;
+    height: 28px;
+    animation: sparkle 3.2s ease-in-out infinite;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .12));
+  }
+  .orb-dot {
+    position: absolute;
+    left: 2.5%;
+    top: 58%;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, .05), 0 4px 10px rgba(66, 66, 245, .22);
+  }
+
+  @keyframes spin-cw { to { transform: rotate(360deg); } }
+  @keyframes spin-ccw { to { transform: rotate(-360deg); } }
+  @keyframes orb-float {
+    0%, 100% { translate: 0 3px; }
+    50% { translate: 0 -5px; }
+  }
+  @keyframes sparkle {
+    0%, 100% { transform: scale(0.82) rotate(0deg); opacity: .65; }
+    50% { transform: scale(1.08) rotate(22deg); opacity: 1; }
+  }
+
+  /* ---------- Logo strip ---------- */
+  .logo-strip {
+    padding: 6px 0 72px;
+  }
+  .logo-strip-inner {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    padding: 20px 28px;
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .02);
+    overflow: hidden;
+  }
+  .logo-strip-label {
+    flex: none;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-3);
+    letter-spacing: 0.04em;
+    padding-right: 28px;
+    border-right: 1px solid var(--line);
+  }
+  .marquee {
+    position: relative;
+    flex: 1;
+    overflow: hidden;
+    -webkit-mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  }
+  .marquee-track {
+    display: flex;
+    align-items: center;
+    gap: 46px;
+    width: max-content;
+    animation: marquee 24s linear infinite;
+  }
+  .marquee:hover .marquee-track { animation-play-state: paused; }
+  .marquee-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink-2);
+    letter-spacing: -0.01em;
+  }
+  .marquee-item img { width: 22px; height: 22px; object-fit: contain; }
+  @keyframes marquee { to { transform: translateX(-50%); } }
+
+  /* ---------- Section headers ---------- */
+  .section-head {
+    max-width: 620px;
+    margin-bottom: 44px;
+  }
+  .section-kicker {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--blue);
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  .section-head h2 {
+    margin: 0;
+    font-size: clamp(32px, 4vw, 48px);
+    line-height: 1.14;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+  }
+  .section-head p {
+    margin: 18px 0 0;
+    font-size: 16.5px;
+    line-height: 1.75;
+    color: var(--ink-2);
+  }
+
+  /* ---------- Features ---------- */
+  .features { padding: 0 0 96px; }
+  .feature-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+  .feature-card {
+    position: relative;
+    padding: 28px;
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .02);
+    transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+  }
+  .feature-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, .07);
+    border-color: rgba(17, 17, 19, 0.12);
+  }
+  .feature-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--surface-2);
+    color: #2B2B2B;
+    display: grid;
+    place-items: center;
+    margin-bottom: 22px;
+  }
+  .feature-card h3 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .feature-card p {
+    margin: 10px 0 0;
+    font-size: 14.5px;
+    line-height: 1.7;
+    color: var(--ink-2);
+  }
+
+  /* ---------- Models (dark) ---------- */
+  .models {
+    position: relative;
+    background: #0B0B0D;
+    color: #fff;
+    padding: 96px 0;
+    overflow: hidden;
+  }
+  .models::before {
+    content: "";
+    position: absolute;
+    top: -320px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 860px;
+    height: 640px;
+    background: radial-gradient(ellipse, rgba(66, 66, 245, 0.22) 0%, rgba(66, 66, 245, 0) 68%);
+    pointer-events: none;
+  }
+  .models .wrap { position: relative; }
+  .models .section-kicker { color: #8E8EFF; }
+  .models .section-head h2 { color: #fff; }
+  .models .section-head p { color: rgba(255, 255, 255, 0.58); }
+  .model-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .model-card {
+    padding: 22px 20px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    transition: background .25s ease, transform .25s ease, border-color .25s ease;
+  }
+  .model-card:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.16);
+    transform: translateY(-3px);
+  }
+  .model-logo {
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+    background: #F5F5F5;
+    display: grid;
+    place-items: center;
+    margin-bottom: 18px;
+  }
+  .model-logo img { width: 24px; height: 24px; object-fit: contain; }
+  .model-card h3 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    color: #fff;
+  }
+  .model-card p {
+    margin: 6px 0 0;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.45);
+    font-weight: 500;
+  }
+  .models-foot {
+    margin-top: 30px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.45);
+  }
+  .models-foot .dot { width: 5px; height: 5px; border-radius: 50%; background: #8E8EFF; }
+
+  /* ---------- Download ---------- */
+  .download { padding: 96px 0; }
+  .download-card {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .06);
+    padding: 64px 48px 52px;
+    text-align: center;
+  }
+  .download-card::before {
+    content: "";
+    position: absolute;
+    top: -220px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 620px;
+    height: 420px;
+    background: radial-gradient(ellipse, rgba(66, 66, 245, 0.08) 0%, rgba(66, 66, 245, 0) 68%);
+    pointer-events: none;
+  }
+  .download-card > * { position: relative; }
+  .download-mark {
+    width: 72px;
+    height: 72px;
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 0 auto 26px;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, .2);
+  }
+  .download-mark img { width: 100%; height: 100%; }
+  .download-card h2 {
+    margin: 0;
+    font-size: clamp(32px, 4.2vw, 52px);
+    line-height: 1.12;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+  }
+  .download-card > p {
+    margin: 18px auto 0;
+    max-width: 480px;
+    font-size: 16px;
+    line-height: 1.75;
+    color: var(--ink-2);
+  }
+  .download-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    margin-top: 32px;
+  }
+  .download-note {
+    font-size: 12.5px;
+    color: var(--ink-3);
+    font-weight: 500;
+  }
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 48px;
+    text-align: left;
+  }
+  .step {
+    padding: 20px;
+    border-radius: 16px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+  }
+  .step-num {
+    display: inline-grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 9px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 12px;
+  }
+  .step h4 {
+    margin: 0;
+    font-size: 14.5px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .step p {
+    margin: 6px 0 0;
+    font-size: 13px;
+    line-height: 1.65;
+    color: var(--ink-2);
+  }
+  .unsigned-tip {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 22px;
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: rgba(66, 66, 245, 0.055);
+    border: 1px solid rgba(66, 66, 245, 0.14);
+    text-align: left;
+    font-size: 13px;
+    line-height: 1.65;
+    color: var(--ink-2);
+  }
+  .unsigned-tip svg { flex: none; margin-top: 2px; color: var(--blue); }
+
+  /* ---------- Footer ---------- */
+  .site-footer {
+    border-top: 1px solid var(--line);
+    padding: 32px 0 40px;
+    background: rgba(255, 255, 255, 0.5);
+  }
+  .footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 24px;
+  }
+  .footer-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+  .footer-brand .brand-mark { width: 26px; height: 26px; border-radius: 8px; }
+  .footer-meta {
+    font-size: 12.5px;
+    color: var(--ink-3);
+    font-weight: 500;
+  }
+
+  /* ---------- Reveal ---------- */
+  .reveal {
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity .7s cubic-bezier(.2, .7, .2, 1), transform .7s cubic-bezier(.2, .7, .2, 1);
+  }
+  .reveal.in { opacity: 1; transform: none; }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 1020px) {
+    .hero-grid { grid-template-columns: 1fr; gap: 56px; }
+    .orb-stage { margin: 0 auto; max-width: 400px; }
+    .hero-sub { max-width: 540px; }
+    .feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .model-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (max-width: 760px) {
+    .nav-links { display: none; }
+    .nav { height: 64px; }
+    .hero { padding: 48px 0 64px; }
+    .logo-strip { padding-bottom: 56px; }
+    .logo-strip-inner { flex-direction: column; align-items: flex-start; gap: 16px; padding: 18px 20px; }
+    .logo-strip-label { padding: 0; border: 0; }
+    .marquee { width: 100%; }
+    .features { padding-bottom: 64px; }
+    .feature-grid { grid-template-columns: 1fr; }
+    .models { padding: 68px 0; }
+    .model-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .download { padding: 64px 0; }
+    .download-card { padding: 44px 22px 34px; border-radius: 22px; }
+    .steps { grid-template-columns: 1fr; }
+    .wrap { padding: 0 20px; }
+  }
+  @media (max-width: 420px) {
+    .hero-actions .btn { width: 100%; }
+    .model-grid { grid-template-columns: 1fr; }
+  }
+
+  /* ---------- Reduced motion ---------- */
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+    }
+    .marquee-track { animation: none !important; flex-wrap: wrap; width: auto; }
+    .reveal { opacity: 1; transform: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header" id="siteHeader">
+  <div class="wrap nav">
+    <a class="brand" href="#top" aria-label="ChentoAI 首页">
+      <span class="brand-mark"><img src="Assets/chentoai.svg" alt="ChentoAI"></span>
+      <span class="brand-text">
+        <span class="brand-name">ChentoAI</span>
+        <span class="brand-tag">CODEX, ANY MODEL</span>
+      </span>
+    </a>
+    <nav class="nav-links" aria-label="主导航">
+      <a href="#features">产品特性</a>
+      <a href="#models">支持模型</a>
+      <a href="#download">下载</a>
+    </nav>
+    <a class="btn btn-primary btn-sm" href="ChentoAI-0.4.0.dmg" download="ChentoAI-0.4.0.dmg">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+      下载 macOS 版
+    </a>
+  </div>
+</header>
+
+<main id="top">
+  <!-- Hero -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <span class="eyebrow"><span class="pulse-dot"></span>原生 macOS 客户端 · 为 Codex 解锁任意大模型</span>
+        <h1>让 Codex，<br>用上任意大模型<span class="accent">。</span></h1>
+        <p class="hero-sub">把 GPT、Claude、DeepSeek、Kimi、Gemini 接进你的 Codex 工作流。<br>保留原有习惯，按积分灵活使用，随时切换。</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary btn-lg" href="ChentoAI-0.4.0.dmg" download="ChentoAI-0.4.0.dmg">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+            下载 ChentoAI for macOS
+          </a>
+          <button type="button" class="btn btn-disabled btn-lg" disabled>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.4 10.4 4.4v7.1H3V5.4Zm8.4-1.1L21 3v8.5h-9.6V4.3ZM3 12.5h7.4v7.1L3 18.6v-6.1Zm8.4 0H21V21l-9.6-1.3v-7.2Z"/></svg>
+            ChentoAI for Windows
+            <span class="soon-badge">即将上线</span>
+          </button>
+        </div>
+        <div class="hero-meta">
+          <span>macOS 原生应用</span>
+          <span class="sep"></span>
+          <span>ChentoAI-0.4.0.dmg · 1.4 MB</span>
+          <span class="sep"></span>
+          <span>免费下载</span>
+        </div>
+      </div>
+
+      <div class="orb-stage" id="orbStage" aria-label="模型光环展示">
+        <div class="orb" id="orb">
+          <div class="orb-dash orb-dash-outer"></div>
+          <div class="orb-dash orb-dash-inner"></div>
+          <div class="orb-core">
+            <div class="orb-progress"></div>
+            <div class="orb-carousel">
+              <div class="orb-model" id="orbModel">
+                <img id="orbMark" src="Assets/ModelMarks/openai.svg" alt="">
+                <span id="orbName">GPT-6.3 Astra</span>
+              </div>
+            </div>
+          </div>
+          <svg class="orb-sparkle" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 0c.7 6.5 4.8 10.6 12 12-7.2 1.4-11.3 5.5-12 12-.7-6.5-4.8-10.6-12-12C7.2 10.6 11.3 6.5 12 0z" fill="#1A1A1C"/>
+          </svg>
+          <span class="orb-dot"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Logo strip -->
+  <section class="logo-strip" aria-label="支持的模型">
+    <div class="wrap">
+      <div class="logo-strip-inner">
+        <span class="logo-strip-label">Codex 可用模型</span>
+        <div class="marquee">
+          <div class="marquee-track" id="marqueeTrack">
+            <span class="marquee-item"><img src="Assets/ModelMarks/openai.svg" alt="">GPT-6.3 Astra</span>
+            <span class="marquee-item"><img src="Assets/ModelMarks/claude.svg" alt="">Claude Opus 5.5</span>
+            <span class="marquee-item"><img src="Assets/ModelMarks/deepseek.svg" alt="">DeepSeek V4 Pro</span>
+            <span class="marquee-item"><img src="Assets/ModelMarks/kimi.svg" alt="">Kimi K3.1 Pro</span>
+            <span class="marquee-item"><img src="Assets/ModelMarks/gemini.svg" alt="">Gemini 4 Carbon</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="features" id="features">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="section-kicker">FEATURES</span>
+        <h2>一个 Codex，<br>用上所有好模型。</h2>
+        <p>ChentoAI 是 Codex 的多模型入口：统一接入主流大模型，积分额度清晰可控，保留原有配置与习惯，把复杂留给工具，把专注还给你。</p>
+      </div>
+      <div class="feature-grid">
+        <article class="feature-card reveal">
+          <div class="feature-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 9 4.5-9 4.5L3 6.5 12 2Z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 17.5 9 4.5 9-4.5"/></svg>
+          </div>
+          <h3>Codex × 任意大模型</h3>
+          <p>GPT-6.3 Astra、Claude Opus 5.5、DeepSeek V4 Pro、Kimi K3.1 Pro、Gemini 4 Carbon，在 Codex 中随时切换。</p>
+        </article>
+        <article class="feature-card reveal">
+          <div class="feature-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4.5 13.5H11L10 22l8.5-11.5H12L13 2Z"/></svg>
+          </div>
+          <h3>积分额度，心中有数</h3>
+          <p>剩余积分、使用百分比与总积分一目了然，让每一次模型调用都清晰可控。</p>
+        </article>
+        <article class="feature-card reveal">
+          <div class="feature-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+          </div>
+          <h3>独立工作空间</h3>
+          <p>保留原有 Codex 配置与使用习惯，登录即进入属于你的 AI 工作空间，无需重新配置。</p>
+        </article>
+        <article class="feature-card reveal">
+          <div class="feature-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11h18v9H3z"/><path d="M3 7h18v4H3z"/><path d="M12 7v13"/><path d="M12 7c-1.5 0-4-.6-4-2.5S10.5 2 12 7Z"/><path d="M12 7c1.5 0 4-.6 4-2.5S13.5 2 12 7Z"/></svg>
+          </div>
+          <h3>兑换积分，即刻生效</h3>
+          <p>输入积分兑换码完成兑换，自动跳转工作台，马上用任意模型驱动 Codex。</p>
+        </article>
+        <article class="feature-card reveal">
+          <div class="feature-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg>
+          </div>
+          <h3>使用记录，清晰可查</h3>
+          <p>每一次调用、积分消耗与额度变化都有迹可循，随时回看自己的工作轨迹。</p>
+        </article>
+        <article class="feature-card reveal">
+          <div class="feature-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="19" height="16" rx="3"/><path d="m7 9 3 3-3 3"/><path d="M13 15h4"/></svg>
+          </div>
+          <h3>原生 macOS 体验</h3>
+          <p>SwiftUI 原生构建，轻巧快速、细节克制，与你的桌面融为一体。</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Models -->
+  <section class="models" id="models">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="section-kicker">SUPPORTED MODELS</span>
+        <h2>一个 Codex，<br>连接所有好模型。</h2>
+        <p>无需反复切换账号、订阅与工具。把你常用的大模型都接进同一个入口，让 Codex 按你的心意工作。</p>
+      </div>
+      <div class="model-grid">
+        <article class="model-card reveal">
+          <div class="model-logo"><img src="Assets/ModelMarks/openai.svg" alt="OpenAI"></div>
+          <h3>GPT-6.3 Astra</h3>
+          <p>OpenAI</p>
+        </article>
+        <article class="model-card reveal">
+          <div class="model-logo"><img src="Assets/ModelMarks/claude.svg" alt="Claude"></div>
+          <h3>Claude Opus 5.5</h3>
+          <p>Anthropic</p>
+        </article>
+        <article class="model-card reveal">
+          <div class="model-logo"><img src="Assets/ModelMarks/deepseek.svg" alt="DeepSeek"></div>
+          <h3>DeepSeek V4 Pro</h3>
+          <p>DeepSeek</p>
+        </article>
+        <article class="model-card reveal">
+          <div class="model-logo"><img src="Assets/ModelMarks/kimi.svg" alt="Kimi"></div>
+          <h3>Kimi K3.1 Pro</h3>
+          <p>Moonshot AI</p>
+        </article>
+        <article class="model-card reveal">
+          <div class="model-logo"><img src="Assets/ModelMarks/gemini.svg" alt="Gemini"></div>
+          <h3>Gemini 4 Carbon</h3>
+          <p>Google</p>
+        </article>
+      </div>
+      <div class="models-foot reveal">
+        <span class="dot"></span>
+        启动后可在 Codex 中自由切换更多模型
+      </div>
+    </div>
+  </section>
+
+  <!-- Download -->
+  <section class="download" id="download">
+    <div class="wrap">
+      <div class="download-card reveal">
+        <div class="download-mark"><img src="Assets/chentoai.svg" alt="ChentoAI"></div>
+        <h2>让 Codex，<br>用上你想用的模型。</h2>
+        <p>下载 ChentoAI，登录并兑换积分额度，在几秒内连接任意大模型，开启你的专属 AI 工作空间。</p>
+        <div class="download-actions">
+          <a class="btn btn-primary btn-lg" href="ChentoAI-0.4.0.dmg" download="ChentoAI-0.4.0.dmg">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+            下载 ChentoAI-0.4.0.dmg
+          </a>
+          <button type="button" class="btn btn-disabled btn-lg" disabled>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.4 10.4 4.4v7.1H3V5.4Zm8.4-1.1L21 3v8.5h-9.6V4.3ZM3 12.5h7.4v7.1L3 18.6v-6.1Zm8.4 0H21V21l-9.6-1.3v-7.2Z"/></svg>
+            ChentoAI for Windows
+            <span class="soon-badge">即将上线</span>
+          </button>
+          <span class="download-note">macOS · DMG · 1.4 MB · 版本 0.4.0</span>
+        </div>
+        <div class="steps">
+          <div class="step">
+            <span class="step-num">1</span>
+            <h4>下载并打开 DMG</h4>
+            <p>点击上方按钮下载 ChentoAI-0.4.0.dmg，双击打开磁盘映像。</p>
+          </div>
+          <div class="step">
+            <span class="step-num">2</span>
+            <h4>拖入「应用程序」</h4>
+            <p>把 ChentoAI 拖到 Applications 文件夹，完成安装。</p>
+          </div>
+          <div class="step">
+            <span class="step-num">3</span>
+            <h4>启动并兑换积分</h4>
+            <p>打开客户端，登录账号并输入积分兑换码兑换积分额度，即刻进入工作台。</p>
+          </div>
+        </div>
+        <div class="unsigned-tip">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+          <span>本应用使用本机临时签名，未做 Apple 公证。首次打开若提示「无法验证开发者」，请在访达中右键点击 ChentoAI 并选择「打开」即可。</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div class="footer-brand">
+      <span class="brand-mark"><img src="Assets/chentoai.svg" alt="ChentoAI"></span>
+      <span>ChentoAI</span>
+      <span class="footer-meta">CODEX, ANY MODEL</span>
+    </div>
+    <div class="footer-meta">ChentoAI / 0.4.0 · 为 macOS 原生打造</div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  /* Header border on scroll */
+  var header = document.getElementById('siteHeader');
+  function onScroll() {
+    header.classList.toggle('scrolled', window.scrollY > 8);
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  /* Orb parallax (3D tilt on hover) */
+  var stage = document.getElementById('orbStage');
+  var orb = document.getElementById('orb');
+  function resetOrb() {
+    orb.style.transform = '';
+    stage.style.setProperty('--px', 0);
+    stage.style.setProperty('--py', 0);
+  }
+  stage.addEventListener('pointermove', function (e) {
+    if (reduceMotion.matches) return;
+    var r = stage.getBoundingClientRect();
+    var x = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1));
+    var y = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1));
+    stage.style.setProperty('--px', x.toFixed(3));
+    stage.style.setProperty('--py', y.toFixed(3));
+    orb.style.transform = 'rotateY(' + (x * 11).toFixed(2) + 'deg) rotateX(' + (-y * 11).toFixed(2) + 'deg) scale(0.97)';
+  });
+  stage.addEventListener('pointerleave', resetOrb);
+  stage.addEventListener('pointercancel', resetOrb);
+
+  /* Orb model carousel (45° slide in / out every 2.8s) */
+  var models = [
+    { name: 'GPT-6.3 Astra', mark: 'Assets/ModelMarks/openai.svg' },
+    { name: 'Claude Opus 5.5', mark: 'Assets/ModelMarks/claude.svg' },
+    { name: 'DeepSeek V4 Pro', mark: 'Assets/ModelMarks/deepseek.svg' },
+    { name: 'Kimi K3.1 Pro', mark: 'Assets/ModelMarks/kimi.svg' },
+    { name: 'Gemini 4 Carbon', mark: 'Assets/ModelMarks/gemini.svg' }
+  ];
+  var orbModel = document.getElementById('orbModel');
+  var orbMark = document.getElementById('orbMark');
+  var orbName = document.getElementById('orbName');
+  var modelIndex = 0;
+  var swapTimer = null;
+
+  function swapModel() {
+    if (reduceMotion.matches) return;
+    orbModel.classList.add('is-leaving');
+    swapTimer = setTimeout(function () {
+      modelIndex = (modelIndex + 1) % models.length;
+      var m = models[modelIndex];
+      orbMark.src = m.mark;
+      orbMark.alt = m.name;
+      orbName.textContent = m.name;
+      orbModel.classList.remove('is-leaving');
+      orbModel.classList.add('is-entering');
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          orbModel.classList.remove('is-entering');
+        });
+      });
+    }, 300);
+  }
+
+  function startCarousel() {
+    stopCarousel();
+    if (reduceMotion.matches) {
+      orbModel.classList.remove('is-leaving', 'is-entering');
+      return;
+    }
+    swapTimer = setInterval(swapModel, 2800);
+  }
+  function stopCarousel() {
+    clearInterval(swapTimer);
+    swapTimer = null;
+  }
+  startCarousel();
+  if (reduceMotion.addEventListener) reduceMotion.addEventListener('change', startCarousel);
+  else if (reduceMotion.addListener) reduceMotion.addListener(startCarousel);
+
+  /* Duplicate marquee content for seamless loop */
+  var track = document.getElementById('marqueeTrack');
+  if (track) {
+    track.innerHTML += track.innerHTML;
+  }
+
+  /* Scroll reveal */
+  var revealEls = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window && !reduceMotion.matches) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    revealEls.forEach(function (el, i) {
+      el.style.transitionDelay = (i % 3) * 70 + 'ms';
+      io.observe(el);
+    });
+  } else {
+    revealEls.forEach(function (el) { el.classList.add('in'); });
+  }
+})();
+</script>
+</body>
+</html>
