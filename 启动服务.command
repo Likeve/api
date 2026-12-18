@@ -4,7 +4,7 @@ cd "${0:A:h}"
 export PATH="/usr/local/bin:/opt/homebrew/bin:$PATH"
 url=http://127.0.0.1:4617
 # 公网入口：官网/管理后台/客户端统一走 chentoai.site（后端经隧道暴露）
-export PUBLIC_ORIGIN="${PUBLIC_ORIGIN:-https://www.chentoai.site,https://239fc1c3707970.app.lhr.life}"
+export PUBLIC_ORIGIN="${PUBLIC_ORIGIN:-https://www.chentoai.site,https://syngo-240e-39b-5ab-7900-994d-50e9-70ff-ec78.free.pinggy.net}"
 if [ -f server/stripe.key ]; then
     export STRIPE_SECRET_KEY="$(tr -d '[:space:]' < server/stripe.key)"
 fi
