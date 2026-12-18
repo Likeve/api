@@ -10,6 +10,6 @@
 <key>CFBundleIconFile</key><string>ChentoAI</string>
 <key>NSHighResolutionCapable</key><true/>
 <key>NSAppTransportSecurity</key><dict><key>NSAllowsLocalNetworking</key><true/></dict>
-<key>RelayEndpoint</key><string>https://chentoai.xyz</string>
+<key>RelayEndpoint</key><string>https://www.chentoai.site</string>
 </dict></plist>
 
